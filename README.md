@@ -85,10 +85,10 @@ These checks use the current process environment. They do not replicate client-s
 - Snapshots contain a timestamp and diagnostic results. Markdown reports omit paths, server names, arguments, URLs and environment values. Review reports before sharing. Keep snapshots out of Git.
 - No automatic repairs, desktop process inspection or connectivity probes.
 
-## Development
+## Contributing
 
-Run `npm test` and `npm run build` before submitting a change. Include a synthetic regression case. Keep credentials and personal configuration out of issues and tests.
+Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). [Report a bug or suggest a feature](https://github.com/JohnnyMo94/AgentRemedy/issues/new/choose) with a synthetic example. For vulnerabilities, follow the [security policy](SECURITY.md) and report privately.
 
 [GitHub Actions](https://github.com/JohnnyMo94/AgentRemedy/actions/workflows/ci.yml) runs the suite on Linux, Windows and macOS with Node.js 22.18 and 24.
 
-[MIT license](LICENSE) · [Logo and palette](BRAND.md) · [Report a bug](https://github.com/JohnnyMo94/AgentRemedy/issues/new)
+[MIT license](LICENSE) · [Logo and palette](BRAND.md)
