@@ -1,38 +1,57 @@
 # AgentRemedy
 
-Find out what changed between two runs of Codex or Claude Code. AgentRemedy checks the current terminal environment locally, without starting MCP servers.
+![AgentRemedy — Local diagnostics for Codex and Claude Code](banner.svg)
 
-## Try it from source
+[![CI](https://github.com/JohnnyMo94/AgentRemedy/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyMo94/AgentRemedy/actions/workflows/ci.yml)
+[![Node.js](https://img.shields.io/badge/Node.js-22.18%2B-55F2BD?labelColor=091525)](package.json)
+[![License](https://img.shields.io/badge/License-MIT-66BAFF?labelColor=091525)](LICENSE)
 
-Use Node.js 22.18+ or 24 and npm. The package is not published to npm.
+**An MCP server worked yesterday. What changed?** AgentRemedy compares your current shell with a saved baseline and points you to the configuration, executable or environment variable worth checking first. Everything runs locally.
 
-    git clone https://github.com/JohnnyMo94/AgentRemedy.git
-    cd AgentRemedy
-    npm ci
-    npm run build
-    node dist/cli.mjs scan
-    node dist/cli.mjs snapshot before.json
+[Quick start](#quick-start) · [Commands](#commands) · [MCP troubleshooting](#investigate-mcp-problems) · [Privacy](#scope-and-privacy) · [Visual identity](BRAND.md)
 
-After changing shells, updating tools or editing your configuration, run these from the same directory.
+## A diagnosis in two lines
 
-    node dist/cli.mjs diff before.json
-    node dist/cli.mjs report
+Suppose you switch terminals and a Codex tool disappears. A comparison might show the following changes.
 
-If npx changes from found to missing, check the current shell's PATH before reinstalling anything. A changed check is evidence to investigate, not proof of the cause. Snapshots never overwrite existing files. Compare only trusted snapshots.
+```text
+FAIL  codex.mcp.1        found -> missing
+WARN  codex.mcp.1.unset  0 -> 1
+```
 
-## Scope and privacy
+Check whether the first server’s command is on the new shell’s PATH. Then check which variable in its `env_vars` list is missing. Both findings can come from the same shell change.
 
-- Checks Node version, OS, architecture and nine command names on PATH. Finding an executable does not prove it works.
-- Parses Codex config.toml under CODEX_HOME (default ~/.codex) and ~/.claude.json for Claude Code. Checks top-level mcp_servers and mcpServers respectively. No project overrides or full schema validation.
-- Numbers servers in configuration order. Reordering can change comparisons. Relative commands require an accessible absolute cwd. Remote connections are never tested.
-- Snapshots contain a timestamp and diagnostic results. Markdown reports omit paths, server names, arguments, URLs and environment values. Review reports before sharing. Keep snapshots out of Git.
-- No automatic repairs, desktop process inspection or connectivity probes.
+## Quick start
 
-## Development
+Use Node.js 22.18+ and npm. Build from source while the first npm release is in preparation.
 
-Run npm test and npm run build before submitting a change. Include a synthetic regression case and avoid real credentials or personal configuration in issues and tests. Initial local tests ran on Windows.
+```sh
+git clone https://github.com/JohnnyMo94/AgentRemedy.git
+cd AgentRemedy
+npm ci
+npm run build
+node dist/cli.mjs scan
+```
 
-[MIT license](LICENSE)
+Save a baseline while your setup works. After an update or a shell change, run the comparison from the same directory.
+
+```sh
+node dist/cli.mjs snapshot before.json
+# After the change
+node dist/cli.mjs diff before.json
+```
+
+## Commands
+
+| Run from the repository root | Result |
+| --- | --- |
+| `node dist/cli.mjs scan` | Inspect tools, agent configuration and MCP servers. |
+| `node dist/cli.mjs mcp` | Focus on server settings and suggested fixes. |
+| `node dist/cli.mjs snapshot before.json` | Save a baseline without overwriting an existing file. |
+| `node dist/cli.mjs diff before.json` | Show added, removed and changed checks. |
+| `node dist/cli.mjs report` | Generate a Markdown report for review before sharing. |
+
+Compare only trusted snapshots. A changed check is a clue, not proof of the cause.
 
 ## Reading a scan
 
@@ -57,3 +76,19 @@ Find the first server in the corresponding configuration. Verify the executable 
 | [Claude Code](https://code.claude.com/docs/en/mcp) | Simple variable references in command, args, env, URL and headers. References with a default do not count as missing. |
 
 These checks use the current process environment. They do not replicate client-specific PATH overrides, expand templates, validate credentials, start subprocesses or test endpoint availability. Template commands and URLs remain unchecked. A missing variable may be optional. Local server names, environment values and raw endpoints are excluded from findings.
+
+## Scope and privacy
+
+- Checks Node version, OS, architecture and nine command names on PATH. Finding an executable does not prove it works.
+- Parses Codex config.toml under CODEX_HOME (default ~/.codex) and ~/.claude.json for Claude Code. Checks top-level mcp_servers and mcpServers respectively. No project overrides or full schema validation.
+- Numbers servers in configuration order. Reordering can change comparisons. Relative commands require an accessible absolute cwd. Remote connections are never tested.
+- Snapshots contain a timestamp and diagnostic results. Markdown reports omit paths, server names, arguments, URLs and environment values. Review reports before sharing. Keep snapshots out of Git.
+- No automatic repairs, desktop process inspection or connectivity probes.
+
+## Development
+
+Run `npm test` and `npm run build` before submitting a change. Include a synthetic regression case. Keep credentials and personal configuration out of issues and tests.
+
+[GitHub Actions](https://github.com/JohnnyMo94/AgentRemedy/actions/workflows/ci.yml) runs the suite on Linux, Windows and macOS with Node.js 22.18 and 24.
+
+[MIT license](LICENSE) · [Logo and palette](BRAND.md) · [Report a bug](https://github.com/JohnnyMo94/AgentRemedy/issues/new)
