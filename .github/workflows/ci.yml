@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['22.18.0', '24']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - name: Exercise the compiled CLI
+        shell: bash
+        run: |
+          node dist/cli.mjs scan
+          node dist/cli.mjs snapshot "$RUNNER_TEMP/before.json"
+          node dist/cli.mjs diff "$RUNNER_TEMP/before.json" | grep -F 'No changes detected'
+          node dist/cli.mjs report | grep -F '# AgentRemedy environment report'
+      - run: npm pack --dry-run --ignore-scripts
