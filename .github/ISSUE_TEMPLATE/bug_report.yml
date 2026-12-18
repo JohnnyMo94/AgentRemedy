@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a crash, incorrect finding or unexpected CLI output.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Use invented data. Never paste secrets, private URLs, raw snapshots or production configuration.
+        For vulnerabilities, [report privately](https://github.com/JohnnyMo94/AgentRemedy/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include the AgentRemedy version or commit, operating system, shell and Node.js version.
+      placeholder: "Example: 820d022, Windows 11, PowerShell, Node 24"
+    validations:
+      required: true
+  - type: dropdown
+    id: command
+    attributes:
+      label: Which command is affected?
+      multiple: true
+      options:
+        - scan
+        - mcp
+        - snapshot
+        - diff
+        - report
+        - Build or installation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Mention Codex or Claude Code when relevant. Use a minimal synthetic example.
+      placeholder: |
+        1. Set up a temporary configuration with ...
+        2. Run node dist/cli.mjs mcp --no-color
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Actual result
+      description: Include only the relevant lines after reviewing them for sensitive information.
+      render: text
+    validations:
+      required: true

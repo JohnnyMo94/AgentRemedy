@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a diagnostic check, command or usability improvement.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search existing issues first. Use fictional examples and keep credentials and personal configuration private.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem are you trying to solve?
+      description: Describe your workflow, the affected tools and what is hard to diagnose today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What should AgentRemedy do?
+      description: Give an example command and the result you would expect.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: How could we verify the result?
+      description: Suggest a synthetic test case, a possible false positive or a privacy constraint.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or workarounds
+      description: What have you tried so far?
