@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/JohnnyMo94/AgentRemedy/security/advisories/new
+    about: Send sensitive security findings directly to maintainers instead of opening a public issue.
