@@ -61,3 +61,65 @@ test('Markdown stays plain even with forced color',()=>{
 test('invalid TOML gives a targeted suggestion',()=>{
   assert.match(cli(['scan'],'[invalid'),/Check config.toml syntax/)
 })
+
+import { checkServer } from './core.mts'
+import { basename } from 'node:path'
+
+test('MCP focus excludes tool inventory and protects credentials',()=>{
+  const text = cli(['mcp'],'[mcp_servers.private]\nurl="http://user:secret@example.invalid/path?token=redacted"')
+  assert.match(text,/embedded credentials/)
+  assert.match(text,/plain HTTP/)
+  assert.doesNotMatch(text,/private|secret|example.invalid|redacted|Tools/)
+})
+
+test('absolute cwd resolves a relative executable',()=>{
+  const result=checkServer({cwd:dirname(process.execPath),command:'./'+basename(process.execPath)},'codex')
+  assert.equal(result['.cwd'],'found')
+  assert.equal(result[''],'found')
+})
+
+test('missing directory is distinct from an invalid argument list',()=>{
+  const result=checkServer({command:'node',cwd:process.execPath,args:[1]},'codex')
+  assert.equal(result['.cwd'],'missing')
+  assert.equal(result['.args'],'invalid')
+})
+
+test('Codex distinguishes remote references and deduplicates local names',()=>{
+  const result=checkServer({command:'node',env_vars:[
+    'AGENTREMEDY_TEST_ABSENT_01',{source:'local',name:'AGENTREMEDY_TEST_ABSENT_01'},
+    {source:'remote',name:'AGENTREMEDY_TEST_ABSENT_02'}
+  ]},'codex')
+  assert.equal(result['.unset'],'1')
+  assert.match(result['.source'],/unchecked/)
+})
+
+test('Codex checks environment-backed authorization without copying values',()=>{
+  const result=checkServer({url:'https://example.invalid',bearer_token_env_var:'PRIVATE_TEST_A_98',
+    env_http_headers:{token:'PRIVATE_TEST_B_98'}},'codex')
+  assert.equal(result['.unset'],'2')
+  assert.doesNotMatch(JSON.stringify(result),/PRIVATE|example/)
+})
+
+test('Claude honors defaults and checks references in headers and URLs',()=>{
+  const result=checkServer({type:'http',url:'https://${AR_HOST_TEST_789:-localhost}/api',
+    headers:{Authorization:'Bearer ${AR_TOKEN_TEST_789}'}},'claude')
+  assert.equal(result['.unset'],'1')
+  assert.match(result[''],/template/)
+})
+
+test('disabled entries produce no additional findings',()=>{
+  assert.deepEqual(checkServer({enabled:false,args:5,env_vars:['AR_UNKNOWN']},'codex'),{'':'disabled'})
+})
+test('HTTP loopback is exempt from the transport warning',()=>{
+  assert.equal(checkServer({url:'http://[::1]:8000'},'claude')['.tls'],undefined)
+})
+test('conflicting transports and invalid URLs',()=>{
+  assert.equal(checkServer({type:'stdio',url:'https://example.invalid'},'claude')[''],'transport conflict')
+  assert.equal(checkServer({command:'node',url:'https://example.invalid'},'codex')[''],'transport conflict')
+  assert.equal(checkServer({url:'file:///tmp/test'},'codex')[''],'invalid URL')
+})
+test('invalid maps and environment entries are flagged',()=>{
+  const result=checkServer({command:'node',env:{token:5},env_vars:[{}]},'codex')
+  assert.equal(result['.env'],'invalid')
+  assert.equal(result['.env_vars'],'invalid')
+})

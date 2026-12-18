@@ -24,7 +24,7 @@ If npx changes from found to missing, check the current shell's PATH before rein
 
 - Checks Node version, OS, architecture and nine command names on PATH. Finding an executable does not prove it works.
 - Parses Codex config.toml under CODEX_HOME (default ~/.codex) and ~/.claude.json for Claude Code. Checks top-level mcp_servers and mcpServers respectively. No project overrides or full schema validation.
-- Numbers servers in configuration order. Reordering can change comparisons. Relative commands and remote endpoints remain unchecked. Missing Codex env_vars are counted.
+- Numbers servers in configuration order. Reordering can change comparisons. Relative commands require an accessible absolute cwd. Remote connections are never tested.
 - Snapshots contain a timestamp and diagnostic results. Markdown reports omit paths, server names, arguments, URLs and environment values. Review reports before sharing. Keep snapshots out of Git.
 - No automatic repairs, desktop process inspection or connectivity probes.
 
@@ -39,3 +39,21 @@ Run npm test and npm run build before submitting a change. Include a synthetic r
 Green **OK** marks a successful check. Yellow **WARN** flags missing environment variables. Red **FAIL** marks invalid or unreadable configuration and missing MCP commands. **SKIP** covers disabled or unchecked servers. **INFO** includes optional tools absent from PATH and server counts. The summary counts rows, not unique problems. MCP numbers follow configuration order.
 
 Run `node dist/cli.mjs scan --no-color` for plain output. Colors are automatic in interactive terminals. Set NO_COLOR=1 to suppress them or FORCE_COLOR=1 to preview them in a pipeline. Markdown reports always stay plain. Findings are advisory and do not change the process exit code.
+
+## Investigate MCP problems
+
+Run `node dist/cli.mjs mcp` to hide the general tool inventory. Use `scan` for the same checks alongside PATH results. For example, a server with a missing executable and one unresolved environment reference produces two separate findings.
+
+    FAIL  MCP #1               missing
+    WARN  MCP #1 unset vars    1
+
+Find the first server in the corresponding configuration. Verify the executable in the same shell that starts the agent, check its working directory, then review the variable references. Rerun the command after making changes. Save a new snapshot when changing AgentRemedy versions because new checks add rows to older baselines.
+
+| Area | Static checks |
+| --- | --- |
+| Local commands | Executable lookup, absolute working directory, string arguments and environment maps |
+| Transport | Conflicting command and URL, malformed HTTP(S) URL, embedded credentials and plain HTTP outside common loopback hosts |
+| [Codex](https://developers.openai.com/codex/mcp/) | Local env_vars, bearer_token_env_var and env_http_headers. Remote sources stay unchecked. |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | Simple variable references in command, args, env, URL and headers. References with a default do not count as missing. |
+
+These checks use the current process environment. They do not replicate client-specific PATH overrides, expand templates, validate credentials, start subprocesses or test endpoint availability. Template commands and URLs remain unchecked. A missing variable may be optional. Local server names, environment values and raw endpoints are excluded from findings.
