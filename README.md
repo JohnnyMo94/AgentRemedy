@@ -1,14 +1,14 @@
 # AgentRemedy
 
-![AgentRemedy — Local diagnostics for Codex and Claude Code](banner.svg)
+![AgentRemedy — Local diagnostics for Codex and Claude Code](https://raw.githubusercontent.com/JohnnyMo94/AgentRemedy/main/banner.svg)
 
 [![CI](https://github.com/JohnnyMo94/AgentRemedy/actions/workflows/ci.yml/badge.svg)](https://github.com/JohnnyMo94/AgentRemedy/actions/workflows/ci.yml)
-[![Node.js](https://img.shields.io/badge/Node.js-22.18%2B-55F2BD?labelColor=091525)](package.json)
-[![License](https://img.shields.io/badge/License-MIT-66BAFF?labelColor=091525)](LICENSE)
+[![Node.js](https://img.shields.io/badge/Node.js-22.18%2B-55F2BD?labelColor=091525)](https://github.com/JohnnyMo94/AgentRemedy/blob/main/package.json)
+[![License](https://img.shields.io/badge/License-MIT-66BAFF?labelColor=091525)](https://github.com/JohnnyMo94/AgentRemedy/blob/main/LICENSE)
 
 **An MCP server worked yesterday. What changed?** AgentRemedy compares your current shell with a saved baseline and points you to the configuration, executable or environment variable worth checking first. Everything runs locally.
 
-[Quick start](#quick-start) · [Commands](#commands) · [MCP troubleshooting](#investigate-mcp-problems) · [Privacy](#scope-and-privacy) · [Visual identity](BRAND.md)
+[Quick start](#quick-start) · [Commands](#commands) · [MCP troubleshooting](#investigate-mcp-problems) · [Privacy](#scope-and-privacy) · [Visual identity](https://github.com/JohnnyMo94/AgentRemedy/blob/main/BRAND.md)
 
 ## A diagnosis in two lines
 
@@ -23,7 +23,16 @@ Check whether the first server’s command is on the new shell’s PATH. Then ch
 
 ## Quick start
 
-Use Node.js 22.18+ and npm. Build from source while the first npm release is in preparation.
+Use Node.js 22.18+ and npm. Run a scan in the terminal you want to diagnose.
+
+```sh
+npx agentremedy scan
+npx agentremedy mcp
+```
+
+To compare two environments, run `npx agentremedy snapshot before.json` in the first shell and `npx agentremedy diff before.json` in the second from the same directory. To use the exact same version for both commands, specify `npx agentremedy@0.1.0` instead of `npx agentremedy`.
+
+### Build from source
 
 ```sh
 git clone https://github.com/JohnnyMo94/AgentRemedy.git
@@ -87,8 +96,8 @@ These checks use the current process environment. They do not replicate client-s
 
 ## Contributing
 
-Read the [contribution guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md). [Report a bug or suggest a feature](https://github.com/JohnnyMo94/AgentRemedy/issues/new/choose) with a synthetic example. For vulnerabilities, follow the [security policy](SECURITY.md) and report privately.
+Read the [contribution guide](https://github.com/JohnnyMo94/AgentRemedy/blob/main/CONTRIBUTING.md) and [code of conduct](https://github.com/JohnnyMo94/AgentRemedy/blob/main/CODE_OF_CONDUCT.md). [Report a bug or suggest a feature](https://github.com/JohnnyMo94/AgentRemedy/issues/new/choose) with a synthetic example. For vulnerabilities, follow the [security policy](https://github.com/JohnnyMo94/AgentRemedy/blob/main/SECURITY.md) and report privately.
 
 [GitHub Actions](https://github.com/JohnnyMo94/AgentRemedy/actions/workflows/ci.yml) runs the suite on Linux, Windows and macOS with Node.js 22.18 and 24.
 
-[MIT license](LICENSE) · [Logo and palette](BRAND.md)
+[MIT license](https://github.com/JohnnyMo94/AgentRemedy/blob/main/LICENSE) · [Logo and palette](https://github.com/JohnnyMo94/AgentRemedy/blob/main/BRAND.md)

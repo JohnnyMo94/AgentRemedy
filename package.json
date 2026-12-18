@@ -23,5 +23,21 @@
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^5.9.3"
-  }
+  },
+  "description": "Local CLI diagnostics and environment comparisons for Codex, Claude Code and MCP servers.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JohnnyMo94/AgentRemedy.git"
+  },
+  "homepage": "https://github.com/JohnnyMo94/AgentRemedy#readme",
+  "bugs": {
+    "url": "https://github.com/JohnnyMo94/AgentRemedy/issues"
+  },
+  "keywords": [
+    "mcp",
+    "codex",
+    "claude-code",
+    "diagnostics",
+    "cli"
+  ]
 }
